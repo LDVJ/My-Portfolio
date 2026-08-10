@@ -24,6 +24,11 @@
   --transition-medium: 0.4s ease;
 }
 
+::selection { background: rgba(0,212,212,0.3); color: #ffffff; }
+.hero-name::selection { background: rgba(0,212,212,0.5); color: #ffffff; }
+.hero-description::selection { background: rgba(124,58,237,0.35); color: #ffffff; }
+.hero-label::selection { background: rgba(0,212,212,0.2); color: var(--accent-cyan); }
+
 /* ============================================================
    RESET & BASE
    ============================================================ */
@@ -158,11 +163,11 @@ img {
 /* Honeycomb corner decorations */
 .bg-honeycomb {
   position: fixed;
-  width: 420px;
-  height: 420px;
+  width: min(56vw, 720px);
+  height: min(56vh, 560px);
   pointer-events: none;
   z-index: 0;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .bg-honeycomb--tr {
@@ -170,9 +175,19 @@ img {
   right: -20px;
 }
 
+.bg-honeycomb--tl {
+  top: -20px;
+  left: -20px;
+}
+
 .bg-honeycomb--bl {
   bottom: -20px;
   left: -20px;
+}
+
+.bg-honeycomb--br {
+  right: -20px;
+  bottom: -20px;
 }
 
 .honeycomb-svg {
@@ -189,7 +204,6 @@ img {
 
 .honey-arc {
   fill: none;
-  stroke: rgba(0, 212, 212, 0.9);
   stroke-width: 1.5;
   stroke-dasharray: 40 600;
   stroke-dashoffset: 0;
@@ -299,6 +313,8 @@ img {
   gap: 3rem;
   align-items: center;
   padding-left: 3.5rem;
+  transform: translate3d(0, var(--parallax-y, 0), 0);
+  will-change: transform;
 }
 
 .hero-content {
@@ -473,6 +489,15 @@ img {
   transform: translateX(0);
 }
 
+.hero-card-placeholder {
+  flex: 0 0 auto;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: end;
+  pointer-events: none;
+}
+
 .profile-card {
   background: none;
   border: none;
@@ -489,8 +514,8 @@ img {
 
 .profile-photo-wrap {
   position: relative;
-  width: 300px;
-  height: 300px;
+  width: 340px;
+  height: 340px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -522,8 +547,8 @@ img {
 
 .profile-photo-inner {
   position: absolute;
-  width: 220px;
-  height: 220px;
+  width: 260px;
+  height: 260px;
   border-radius: 50%;
   overflow: hidden;
   border: 1px solid rgba(0, 212, 212, 0.2);
@@ -554,15 +579,6 @@ img {
   color: var(--accent-cyan);
 }
 
-.profile-tagline {
-  text-align: center;
-  margin-top: 0.75rem;
-  font-size: 0.8rem;
-  color: var(--accent-cyan);
-  font-family: var(--font-mono);
-  letter-spacing: 0.1em;
-}
-
 /* ============================================================
    PLACEHOLDER SECTIONS (About, Projects, Contact)
    ============================================================ */
@@ -577,6 +593,8 @@ img {
   max-width: 800px;
   margin: 0 auto;
   padding-left: 3.5rem;
+  transform: translate3d(0, var(--parallax-y, 0), 0);
+  will-change: transform;
 }
 
 .section-title {
@@ -611,6 +629,22 @@ img {
   margin-bottom: 1rem;
 }
 
+.project-card + .project-card {
+  margin-top: 1.25rem;
+}
+
+.project-tech {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-bottom: 1rem;
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
 .project-link {
   color: var(--accent-cyan);
   font-weight: 600;
@@ -621,25 +655,133 @@ img {
   opacity: 0.8;
 }
 
+/* Projects v2 — image-led card grid */
+.projects-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.project-card-v2 {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.project-card-v2-image {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+}
+
+.project-card-v2-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.project-card-v2-body {
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+
+.project-card-v2-body h3 {
+  color: var(--accent-cyan);
+  margin-bottom: 0.5rem;
+  font-size: 1.05rem;
+}
+
+.project-card-v2-desc {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 0.5rem;
+}
+
+.project-card-v2-tech {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-bottom: 1rem;
+}
+
+.project-card-v2-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.project-card-v2-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  background: var(--glass-bg);
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.project-card-v2-btn:hover {
+  color: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+}
+
 .social-links {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
 }
 
-.social-links a {
-  padding: 0.5rem 1rem;
+#about .social-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 1px solid var(--glass-border);
-  border-radius: 999px;
-  font-size: 0.875rem;
+  border-radius: 50%;
   color: var(--text-muted);
   background: var(--glass-bg);
-  transition: color var(--transition-fast), border-color var(--transition-fast);
+  transition: color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
 }
 
-.social-links a:hover {
+#about .social-links a svg {
+  width: 20px;
+  height: 20px;
+}
+
+#about .social-links a:hover {
   color: var(--accent-cyan);
   border-color: var(--accent-cyan);
+  transform: scale(1.08);
+}
+
+.skills-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.skill-tag {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background: var(--glass-bg);
+  transition: color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.skill-tag:hover {
+  color: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+  transform: translateY(-2px);
 }
 
 /* ============================================================
@@ -661,6 +803,11 @@ img {
 
   .hero-card-wrap {
     justify-content: center;
+  }
+
+  .hero-card-placeholder {
+    grid-column: 1;
+    justify-self: center;
   }
 
   .profile-photo-wrap {
@@ -722,6 +869,10 @@ img {
   .bg-ldvj svg {
     opacity: 0.4;
   }
+
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 480px) {
@@ -735,5 +886,13 @@ img {
 
   .bg-honeycomb {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-inner,
+  .section-inner {
+    transform: none !important;
+    will-change: auto;
   }
 }

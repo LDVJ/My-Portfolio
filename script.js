@@ -1,6 +1,7 @@
 /**
- * Portfolio Hero — script.js
- * Handles: load animations, typing effect, section nav observer, smooth scroll
+ * Portfolio Hero - script.js
+ * Handles: load animations, typing effect, section nav observer, smooth scroll,
+ * section parallax, and profile-card scroll motion.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -8,10 +9,12 @@ document.addEventListener("DOMContentLoaded", () => {
   initTypingEffect();
   initSectionNavObserver();
   initSmoothScroll();
+  initSectionParallax();
+  // initScrollProfileCard();
 });
 
 /* ============================================================
-   LOAD ANIMATIONS — sequential CSS class toggles
+   LOAD ANIMATIONS - sequential CSS class toggles
    ============================================================ */
 function initLoadAnimations() {
   const orbs = document.querySelector(".bg-orbs");
@@ -42,7 +45,7 @@ function initLoadAnimations() {
 }
 
 /* ============================================================
-   TYPING EFFECT — cycles through role titles
+   TYPING EFFECT - cycles through role titles
    ============================================================ */
 const TYPING_PHRASES = [
   "FastAPI Engineer",
@@ -57,7 +60,7 @@ let isDeleting = false;
 let typingTimeout = null;
 
 function initTypingEffect() {
-  // Typing starts via load animation callback at 0.8s
+  // Typing starts via load animation callback at 0.8s.
 }
 
 function startTyping() {
@@ -97,7 +100,7 @@ function typeNext() {
 }
 
 /* ============================================================
-   SECTION NAV — Intersection Observer for active state
+   SECTION NAV - Intersection Observer for active state
    ============================================================ */
 function initSectionNavObserver() {
   const sectionIds = ["home", "about", "projects", "contact"];
@@ -125,7 +128,6 @@ function initSectionNavObserver() {
     if (section) observer.observe(section);
   });
 
-  /* Click handlers for section nav buttons */
   navButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.target;
@@ -138,7 +140,7 @@ function initSectionNavObserver() {
 }
 
 /* ============================================================
-   SMOOTH SCROLL — anchor links
+   SMOOTH SCROLL - anchor links
    ============================================================ */
 function initSmoothScroll() {
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
@@ -155,4 +157,152 @@ function initSmoothScroll() {
       window.scrollTo({ top, behavior: "smooth" });
     });
   });
+}
+
+/* ============================================================
+   SECTION PARALLAX - page content only, nav stays fixed
+   ============================================================ */
+function initSectionParallax() {
+  const layers = [
+    document.querySelector("#home .hero-inner"),
+    ...document.querySelectorAll("#about .section-inner, #projects .section-inner, #contact .section-inner"),
+  ].filter(Boolean);
+
+  if (!layers.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  let frame = null;
+
+  const updateLayers = () => {
+    frame = null;
+    const viewportHeight = window.innerHeight || 1;
+
+    layers.forEach((layer) => {
+      const section = layer.closest(".section");
+      if (!section) return;
+
+      const rect = section.getBoundingClientRect();
+      const sectionCenter = rect.top + rect.height / 2;
+      const viewportCenter = viewportHeight / 2;
+      const distance = (sectionCenter - viewportCenter) / viewportHeight;
+      const offset = Math.max(-36, Math.min(36, distance * -28));
+
+      layer.style.setProperty("--parallax-y", `${offset}px`);
+    });
+  };
+
+  const scheduleUpdate = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(updateLayers);
+  };
+
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", scheduleUpdate);
+  scheduleUpdate();
+}
+
+/* ============================================================
+   SCROLL PROFILE CARD - shrink into the top-right corner
+   ============================================================ */
+function initScrollProfileCard() {
+  const card = document.querySelector(".hero-card-wrap");
+  const about = document.getElementById("about");
+  const photoInner = document.querySelector(".profile-photo-inner");
+
+  if (!card || !about || !photoInner) return;
+
+  let frame = null;
+  let origin = null;
+  let placeholder = null;
+  const minScale = 0.22;
+  const cornerOffset = 16;
+
+  const ease = (value) => value * value * (3 - 2 * value);
+
+  const resetCard = () => {
+    card.style.position = "";
+    card.style.top = "";
+    card.style.right = "";
+    card.style.width = "";
+    card.style.height = "";
+    card.style.zIndex = "";
+    card.style.transform = "";
+    card.style.transformOrigin = "";
+    card.style.willChange = "";
+    photoInner.style.borderRadius = "";
+    if (placeholder) {
+      placeholder.style.display = "none";
+    }
+  };
+
+  const captureOrigin = () => {
+    const wasFixed = card.style.position === "fixed";
+
+    if (wasFixed) {
+      resetCard();
+    }
+
+    const rect = card.getBoundingClientRect();
+    origin = {
+      top: rect.top + window.scrollY,
+      right: window.innerWidth - rect.right,
+      width: rect.width,
+      height: rect.height,
+    };
+
+    if (!placeholder) {
+      placeholder = document.createElement("div");
+      placeholder.className = "hero-card-placeholder";
+      card.after(placeholder);
+    }
+
+    placeholder.style.width = `${rect.width}px`;
+    placeholder.style.height = `${rect.height}px`;
+    placeholder.style.display = wasFixed ? "block" : "none";
+  };
+
+  const updateCard = () => {
+    frame = null;
+
+    if (!origin) captureOrigin();
+
+    const aboutTop = Math.max(about.offsetTop, 1);
+    const progress = Math.min(window.scrollY / aboutTop, 1);
+
+    if (progress <= 0.001) {
+      resetCard();
+      return;
+    }
+
+    const easedProgress = ease(progress);
+    const naturalTop = origin.top - window.scrollY;
+    const scale = 1 - (1 - minScale) * easedProgress;
+    const top = naturalTop + (cornerOffset - naturalTop) * easedProgress;
+    const right = origin.right + (cornerOffset - origin.right) * easedProgress;
+
+    card.style.position = "fixed";
+    card.style.top = `${top}px`;
+    card.style.right = `${right}px`;
+    card.style.width = `${origin.width}px`;
+    card.style.height = `${origin.height}px`;
+    card.style.zIndex = "100";
+    card.style.transformOrigin = "top right";
+    card.style.transform = `scale(${scale})`;
+    card.style.willChange = "top, right, transform";
+    photoInner.style.borderRadius = "50%";
+    if (placeholder) {
+      placeholder.style.display = "block";
+    }
+  };
+
+  const scheduleUpdate = () => {
+    if (frame) return;
+    frame = requestAnimationFrame(updateCard);
+  };
+
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", () => {
+    origin = null;
+    scheduleUpdate();
+  });
+  scheduleUpdate();
 }
