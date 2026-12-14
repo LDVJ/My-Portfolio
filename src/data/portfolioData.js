@@ -19,7 +19,7 @@ export const PERSONAL_INFO = {
     'QA Automation Engineer',
   ],
   orbitText: 'OPEN TO OPPORTUNITIES · PYTHON BACKEND · FASTAPI · AI INTEGRATION · ',
-  profileImage: '/images/jyotirmay-hero.png',
+  profileImage: 'images/jyotirmay-hero.png',
 };
 
 export const SKILL_TIERS = [
@@ -178,7 +178,7 @@ export const PROJECTS = [
     id: 'ai-receptionist',
     title: 'AI Receptionist: Hotel Guest Chat System',
     period: 'Jun 2026 – Present',
-    image: '/images/logo.png',
+    image: 'images/logo.png',
     imageAlt: 'AI Receptionist project screenshot',
     badge: 'Multi-Tenant AI · SaaS',
     description:
@@ -214,7 +214,7 @@ export const PROJECTS = [
     id: 'socially',
     title: 'Socially: Social Media Backend API',
     period: 'Jan 2026 – Present',
-    image: '/images/socially.png',
+    image: 'images/socially.png',
     imageBg: 'light',
     imageAlt: 'Socially API project screenshot',
     badge: 'Backend API · Social',
